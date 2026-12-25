@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>Felt — Poker night, organized</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Felt home"><span class="brand-mark">♠</span>felt</a>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode"><span id="theme-icon" aria-hidden="true">☾</span><span id="theme-label">Dark mode</span></button>
+        <div class="top-meta"><span class="live-dot"></span> YOUR HOME GAME, SORTED</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Poker night toolkit</div>
+        <h1>Good games start here.</h1>
+        <p>Keep the chips organized. You bring the cards, we’ll keep score.</p>
+      </section>
+
+      <nav class="tabs" aria-label="Poker tools">
+        <button class="tab active" data-page="table-page">♧ &nbsp;Table</button>
+        <button class="tab" data-page="calculator-page">♢ &nbsp;Winner calculator</button>
+        <button class="tab" data-page="rankings-page">♤ &nbsp;Hand rankings</button>
+      </nav>
+
+      <section class="page active" id="table-page">
+        <div id="setup-view" class="setup-layout">
+          <section class="panel setup-card">
+            <div class="section-head">
+              <div><h2>Set up your table</h2><p>Add your players and decide on their starting stacks.</p></div>
+              <span class="small-label">Texas Hold’em</span>
+            </div>
+            <div class="player-head small-label"><span>SEAT</span><span>PLAYER NAME</span><span>STARTING POINTS</span><span></span></div>
+            <div id="setup-players"></div>
+            <button class="inline-button" id="add-player">＋ Add another player</button>
+            <hr class="form-divider">
+            <div class="blind-fields">
+              <label><span class="form-label">Small blind</span><input class="field" id="small-blind" type="number" min="1" value="5"></label>
+              <label><span class="form-label">Big blind</span><input class="field" id="big-blind" type="number" min="1" value="10"></label>
+            </div>
+            <div id="setup-notice" class="notice error" role="alert"></div>
+            <div class="start-row">
+              <span class="hint">Points only — no real money involved.</span>
+              <button class="primary-button" id="start-game">Start a new hand&nbsp; →</button>
+            </div>
+          </section>
+          <aside class="panel how-card">
+            <h3>Everything on the table</h3>
+            <p>A simple sidekick for your real-life poker game. No virtual cards, no accounts, no fuss.</p>
+            <div class="step"><span class="step-number">1</span><div><b>Set your stacks</b><p>Give everyone the same or different starting points.</p></div></div>
+            <div class="step"><span class="step-number">2</span><div><b>Take turns</b><p>Follow the prompt to check, call, raise or fold.</p></div></div>
+            <div class="step"><span class="step-number">3</span><div><b>Settle the hand</b><p>Use the winner calculator when the real cards are on the table.</p></div></div>
+            <div class="analog-note">♧ &nbsp;Deal and reveal cards the usual way. Felt never replaces the deck — it just keeps the game moving.</div>
+          </aside>
+        </div>
+
+        <div id="game-view" hidden>
+          <div class="table-topline">
+            <div class="eyebrow"><span class="live-dot"></span> HAND IN PROGRESS</div>
+            <button class="text-button" id="new-game">Edit table setup</button>
+          </div>
+          <div class="street-steps" id="street-steps"></div>
+          <div class="table-layout">
+            <section class="panel felt-panel">
+              <div class="turn-label" id="turn-label">Your table</div>
+              <div class="felt">
+                <div class="pot-label">Total pot</div>
+                <div class="pot-value" id="pot-value">0 pts</div>
+                <div class="board-cards" aria-label="Physical community cards are dealt on your table">
+                  <span class="board-card">—</span><span class="board-card">—</span><span class="board-card">—</span><span class="board-card">—</span><span class="board-card">—</span>
+                </div>
+                <div class="board-caption">Deal cards on your real table</div>
+              </div>
+              <div class="seats" id="table-seats"></div>
+            </section>
+            <div class="side-stack">
+              <section class="panel action-panel" id="action-panel">
+                <h2 id="action-title">Player action</h2>
+                <p class="subline" id="action-subline"></p>
+                <div class="call-info" id="call-info"></div>
+                <div class="action-buttons">
+                  <button class="fold-button" data-action="fold">Fold</button>
+                  <button id="check-call" data-action="check">Check</button>
+                </div>
+                <div class="raise-row">
+                  <input class="field" type="number" id="raise-amount" min="1" aria-label="Raise to amount">
+                  <button class="primary-button" id="raise-button">Raise to</button>
+                </div>
+                <div id="game-notice" class="notice error" role="alert"></div>
+              </section>
+              <section class="panel action-panel" id="round-panel" hidden>
+                <h2>Round complete</h2>
+                <p class="subline">Everyone has acted. Deal the next cards at your table, then continue.</p>
+                <button class="primary-button" id="next-round">Next betting round&nbsp; →</button>
+                <button class="secondary-button" id="to-calculator" style="width:100%; margin-top:9px">Go to winner calculator</button>
+                <div id="settlement-controls" hidden style="margin-top:14px">
+                  <label class="form-label" for="settlement-player">AWARD POINTS TO</label>
+                  <select class="field" id="settlement-player"></select>
+                  <label class="form-label" for="settlement-amount" style="margin-top:10px">POINTS TO AWARD</label>
+                  <input class="field" id="settlement-amount" type="number" min="1">
+                  <div id="settlement-notice" class="notice error" role="alert"></div>
+                  <button class="primary-button" id="award-points" style="width:100%; margin-top:9px">Award points</button>
+                  <p class="subline" style="line-height:1.5">For a split pot, award each winner their share one at a time.</p>
+                </div>
+                <button class="secondary-button" id="next-hand" hidden style="width:100%; margin-top:9px">Start next hand&nbsp; →</button>
+              </section>
+              <section class="panel game-note">
+                <strong>Physical cards, real conversation.</strong>
+                Cards are not tracked here. Deal them face-to-face, then use this table to manage points and turns.
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="calculator-page">
+        <div class="calc-layout">
+          <section class="panel calc-main">
+            <div class="section-head">
+              <div><h2>Who takes the pot?</h2><p id="calc-description">Enter the five community cards and each player’s two hole cards.</p></div>
+              <select class="field variant-select" id="calculator-variant" aria-label="Poker variation">
+                <option value="holdem">Texas Hold’em</option>
+                <option value="omaha">Omaha</option>
+                <option value="draw5">Five-card draw — 5 private</option>
+                <option value="stud7">Seven-card stud — 7 private</option>
+              </select>
+            </div>
+            <div id="board-section">
+              <label class="form-label" id="board-label">COMMUNITY CARDS — FLOP, TURN, RIVER</label>
+              <div class="board-inputs" id="board-inputs"></div>
+              <hr class="form-divider">
+            </div>
+            <div class="variant-cards-note" id="variant-cards-note"></div>
+            <div id="calc-player-grid">
+              <div class="player-head small-label" id="calc-player-head"></div>
+              <div id="calc-players"></div>
+            </div>
+            <button class="inline-button" id="add-calc-player">＋ Add player</button>
+            <div id="calc-result" class="calc-result" aria-live="polite"></div>
+            <div class="calc-actions">
+              <button class="primary-button" id="calculate-winner">Find the winner&nbsp; →</button>
+              <button class="text-button" id="clear-calculator">Clear cards</button>
+            </div>
+          </section>
+          <aside class="panel rank-panel">
+            <div class="eyebrow">At a glance</div>
+            <h2 class="panel-title" style="margin-top:7px">How it works</h2>
+            <p class="rank-intro" id="calculator-help-text">The calculator compares the best five-card hand using the selected variation’s rules. Tied best hands share the win.</p>
+            <div class="analog-note">Cards are entered only to compare hands. Play and deal with your physical deck as usual.</div>
+            <button class="inline-button" data-go-page="rankings-page" style="margin-top:14px">View all hand rankings&nbsp; →</button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="rankings-page">
+        <div class="panel rank-panel">
+          <div class="eyebrow">Texas Hold’em</div>
+          <h2 class="panel-title" style="margin-top:7px">Poker hand rankings</h2>
+          <p class="rank-intro">From strongest to weakest. A hand is always made from the best five cards available. In a tie, compare the cards that make the hand, then the kickers.</p>
+          <ol class="rank-list">
+            <li><div><strong>Royal flush</strong><span>10, J, Q, K, A all in the same suit.</span><span class="mini-cards">A♠ K♠ Q♠ J♠ 10♠</span></div></li>
+            <li><div><strong>Straight flush</strong><span>Five consecutive cards, all in the same suit.</span><span class="mini-cards">9♥ 8♥ 7♥ 6♥ 5♥</span></div></li>
+            <li><div><strong>Four of a kind</strong><span>Four cards of the same rank, plus one side card.</span><span class="mini-cards">Q♠ Q♥ Q♦ Q♣ 4♠</span></div></li>
+            <li><div><strong>Full house</strong><span>Three of a kind and a pair.</span><span class="mini-cards">8♠ 8♥ 8♦ 3♣ 3♠</span></div></li>
+            <li><div><strong>Flush</strong><span>Any five cards of the same suit, not in sequence.</span><span class="mini-cards">A♦ J♦ 8♦ 5♦ 2♦</span></div></li>
+            <li><div><strong>Straight</strong><span>Five consecutive ranks in mixed suits. Ace can be high or low.</span><span class="mini-cards">5♠ 4♥ 3♦ 2♣ A♠</span></div></li>
+            <li><div><strong>Three of a kind</strong><span>Three cards of the same rank, plus two side cards.</span><span class="mini-cards">7♠ 7♥ 7♦ K♣ 2♠</span></div></li>
+            <li><div><strong>Two pair</strong><span>Two different pairs and one side card.</span><span class="mini-cards">J♠ J♥ 4♦ 4♣ A♠</span></div></li>
+            <li><div><strong>One pair</strong><span>Two cards of the same rank, plus three side cards.</span><span class="mini-cards">10♠ 10♥ A♦ 6♣ 3♠</span></div></li>
+            <li><div><strong>High card</strong><span>None of the above — the highest cards play.</span><span class="mini-cards">A♠ J♥ 8♦ 5♣ 2♠</span></div></li>
+          </ol>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-note">Made for friendly games. Points are just points.</footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
